@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>かわいいテトリス風ゲーム</title>
+  <title>かわいいテトリス風ゲーム（回転あり）</title>
   <style>
     body {
       margin: 0;
@@ -42,7 +42,7 @@ const shapes = [
 
 let piece = newPiece();
 let dropCounter = 0;
-let dropInterval = 700;
+let dropInterval = 1200; // ← 遅くした
 
 function newPiece() {
   const shape = shapes[Math.floor(Math.random()*shapes.length)];
@@ -52,6 +52,10 @@ function newPiece() {
     y: 0,
     color: colors[Math.floor(Math.random()*colors.length)]
   };
+}
+
+function rotate(matrix) {
+  return matrix[0].map((_, i) => matrix.map(row => row[i]).reverse());
 }
 
 function drawCell(x,y,color) {
@@ -119,6 +123,16 @@ window.addEventListener('keydown', e=>{
   if(e.key==='ArrowLeft') piece.x--;
   if(e.key==='ArrowRight') piece.x++;
   if(e.key==='ArrowDown') piece.y++;
+
+  if(e.key==='ArrowUp') {
+    const rotated = rotate(piece.shape);
+    const oldShape = piece.shape;
+    piece.shape = rotated;
+    if(collide()) {
+      piece.shape = oldShape;
+    }
+  }
+
   if(collide()) {
     if(e.key==='ArrowLeft') piece.x++;
     if(e.key==='ArrowRight') piece.x--;
